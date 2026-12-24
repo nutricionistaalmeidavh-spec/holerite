@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'">
+<title>ArtiSys Ponto e Folha · Ativação</title>
+<link rel="stylesheet" href="./ativacao.css">
+</head>
+<body>
+<main>
+  <p class="brand">ArtiSys Ponto e Folha</p>
+  <h1>Ative o seu sistema</h1>
+  <p>Informe o e-mail da compra e o código que enviamos para ele. Só esta etapa precisa de internet.</p>
+  <form id="form" novalidate>
+    <label for="email">E-mail da compra</label>
+    <input id="email" type="email" autocomplete="off" spellcheck="false" autofocus>
+    <label for="code">Código de 6 números</label>
+    <input id="code" inputmode="numeric" autocomplete="off" maxlength="7">
+    <p id="notice" role="alert"></p>
+    <button id="submit">Ativar</button>
+  </form>
+  <footer>O código vale por 48 horas. Se passou do prazo, responda ao e-mail da ArtiSys e enviamos outro. Seus dados ficam só neste computador.</footer>
+</main>
+<script src="./ativacao.js"></script>
+</body>
+</html>
