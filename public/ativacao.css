@@ -1,0 +1,15 @@
+:root{font-family:'Segoe UI',system-ui,sans-serif;color:#16283A;background:#F5F7F9}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px}
+main{width:min(100%,460px);background:#fff;border:1px solid #D4DFE5;border-radius:14px;padding:32px;box-shadow:0 12px 32px rgba(23,39,61,.10)}
+.brand{margin:0;color:#117A70;font-weight:700;font-size:14px}
+h1{margin:8px 0 10px;font-size:26px}
+p{line-height:1.55;color:#52677B;margin:0}
+label{display:block;margin:20px 0 6px;font-weight:600}
+input{width:100%;min-height:46px;padding:10px 12px;border:1px solid #9FB3C0;border-radius:8px;font:inherit;font-size:16px;color:inherit;background:#fff}
+#code{letter-spacing:.18em;font-size:20px}
+input:focus-visible,button:focus-visible{outline:3px solid #9AD1CB;outline-offset:1px;border-color:#117A70}
+#notice{min-height:24px;margin-top:12px;color:#A33F47;font-weight:600}
+button{width:100%;margin-top:8px;min-height:48px;border:0;border-radius:8px;background:#1E4B65;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+footer{margin-top:20px;font-size:13px;line-height:1.5;color:#52677B}

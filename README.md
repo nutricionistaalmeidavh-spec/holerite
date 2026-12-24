@@ -29,7 +29,8 @@ Aplicativo **desktop offline para Windows** com foco em **controle de ponto**: c
 - Dados e cálculos congelados no recibo finalizado (alterar cadastro não altera holerites antigos).
 - PDF A4 em duas vias com assinatura física; impressão por dispositivo local.
 - Histórico, relatório CSV e backup consistente do SQLite com escolha do local.
-- Sem login obrigatório, telemetria ou assinaturas. O uso da folha continua offline; apenas a checagem opcional de updates precisa de internet.
+- Sem telemetria ou assinaturas. A folha funciona offline: só a ativação inicial e a checagem opcional de atualizações usam internet.
+- **Ativação (v0.5.0):** instalações novas pedem o e-mail da compra e o código de 6 dígitos da Central de Licenças ArtiSys (produto `HOLERITE`). Bancos criados por versões anteriores seguem liberados, sem ativação. Em desenvolvimento não há trava.
 
 ## Controle de ponto — núcleo do sistema (P0/P1/P2)
 

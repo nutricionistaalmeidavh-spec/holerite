@@ -1,14 +1,16 @@
-import { app, BrowserWindow, dialog, ipcMain } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, safeStorage } from 'electron';
 import { autoUpdater } from 'electron-updater';
 import { registerUpdateFlow } from './updates';
 import { mkdir, readFile, writeFile, mkdtemp, rm, stat } from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import { join, basename, extname } from 'node:path';
 import {DatabaseClient} from './db-client';
+import {createLicensing} from './license';
 import { receiptHTML } from './receipt';
 import type {PayrollRecord} from '../src/shared/types';
 
 let mainWindow: BrowserWindow | null = null;
+let activationWindow: BrowserWindow | null = null;
 let db:DatabaseClient;
 
 const formatFilename = (p: PayrollRecord) => {
@@ -280,13 +282,49 @@ function checkUpdatesAtStartup() {
   void check();
 }
 
+/**
+ * Abre a tela de ativação e só resolve quando a licença estiver valendo. Fechar a janela encerra o aplicativo.
+ * No modo de desenvolvimento não há trava.
+ */
+async function requireLicense(directory:string,databasePath:string):Promise<boolean> {
+  if(!app.isPackaged)return true;
+  const licensing=createLicensing({directory,databasePath,vault:{
+    available:()=>safeStorage.isEncryptionAvailable(),
+    encrypt:text=>safeStorage.encryptString(text),
+    decrypt:bytes=>safeStorage.decryptString(Buffer.from(bytes))
+  }});
+  const access=await licensing.check();
+  if(access.ok)return true;
+  return new Promise<boolean>(resolve=>{
+    const window=new BrowserWindow({title:'ArtiSys Ponto e Folha',width:620,height:720,resizable:false,maximizable:false,autoHideMenuBar:true,backgroundColor:'#F5F7F9',
+      webPreferences:{preload:join(__dirname,'license-preload.js'),sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true}});
+    window.webContents.setWindowOpenHandler(()=>({action:'deny'}));
+    window.webContents.on('will-navigate',event=>event.preventDefault());
+    let done=false;
+    ipcMain.handle('license:activate',async(event,input)=>{
+      if(event.sender!==window.webContents)throw new Error('Origem não autorizada.');
+      try{await licensing.activate(input);}catch(error){return {ok:false,message:error instanceof Error?error.message:'Não foi possível ativar.'};}
+      done=true;resolve(true);
+      return {ok:true};
+    });
+    window.on('closed',()=>{ipcMain.removeHandler('license:activate');if(!done)resolve(false);});
+    activationWindow=window;
+    void window.loadFile(join(__dirname,'../dist/ativacao.html'),{query:access.message?{aviso:access.message}:{}});
+  });
+}
+
 app.whenReady().then(async()=>{
   const directory=app.getPath('userData');
   await mkdir(directory,{recursive:true});
-  db=new DatabaseClient(join(__dirname,'db-worker.js'),join(directory,'holerites.sqlite'));
+  const databasePath=join(directory,'holerites.sqlite');
+  if(!await requireLicense(directory,databasePath)){app.quit();return;}
+  db=new DatabaseClient(join(__dirname,'db-worker.js'),databasePath);
   await db.ready;
   bindIPC();
   await createMain();
+  // Fecha a ativação só depois de a tela principal existir, para o aplicativo não encerrar no meio.
+  if(activationWindow&&!activationWindow.isDestroyed())activationWindow.close();
+  activationWindow=null;
   checkUpdatesAtStartup();
   app.on('activate',()=>{if(BrowserWindow.getAllWindows().length===0) void createMain();});
 }).catch(err=>{dialog.showErrorBox('Erro ao iniciar ArtiSys Holerites',String(err));app.quit();});
